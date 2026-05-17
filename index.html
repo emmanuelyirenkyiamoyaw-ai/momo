@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="MTN MoMo dialer simulator">
+<title>MTN MoMo Simulator</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Itim&display=swap");
+
+  :root {
+    --bg: #000;
+    --panel: #171717;
+    --modal: #393939;
+    --text: #f7f7f7;
+    --soft: #7c7b81;
+    --muted: #66676d;
+    --icon: #4e4f55;
+    --blue: #2c87ff;
+    --green: #25ea00;
+    --danger: #8b3b47;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html, body {
+    min-height: 100%;
+    background: #000;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: "Itim", "Segoe Print", "Comic Sans MS", cursive;
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  button,
+  input {
+    font: inherit;
+  }
+
+  .app {
+    position: relative;
+    width: min(100vw, 430px);
+    height: min(100dvh, 932px);
+    background: #000;
+    overflow: hidden;
+  }
+
+  .install-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 30;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(44, 135, 255, 0.92);
+    color: #fff;
+    padding: 10px 14px;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .install-btn[hidden] {
+    display: none;
+  }
+
+  .screen {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    background: #000;
+  }
+
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 16px 8px;
+    color: #fff;
+    font-size: 19px;
+    flex-shrink: 0;
+  }
+
+  .status-left,
+  .status-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .status-icon {
+    width: 18px;
+    height: 18px;
+    color: #fff;
+  }
+
+  .signal-wrap {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .network-stack,
+  .speed {
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    line-height: 0.95;
+  }
+
+  .network-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .battery {
+    width: 34px;
+    height: 18px;
+    border: 1.8px solid #ca1f26;
+    border-radius: 4px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ca1f26;
+    font-size: 10px;
+    line-height: 1;
+  }
+
+  .battery::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    right: -4px;
+    width: 2px;
+    height: 8px;
+    background: #fff;
+    border-radius: 0 2px 2px 0;
+  }
+
+  .header-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 22px;
+    padding: 12px 26px 0;
+    flex-shrink: 0;
+  }
+
+  .header-icon {
+    width: 34px;
+    height: 34px;
+    color: var(--icon);
+  }
+
+  .recents-title {
+    padding: 18px 18px 12px;
+    font-size: clamp(46px, 8vw, 62px);
+    line-height: 0.95;
+    color: var(--soft);
+    flex-shrink: 0;
+  }
+
+  .recent-calls {
+    padding: 0 14px 8px;
+    flex-shrink: 0;
+  }
+
+  .call-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 0;
+  }
+
+  .call-name {
+    font-size: clamp(26px, 5.4vw, 34px);
+    color: #8f8e94;
+    line-height: 1;
+  }
+
+  .call-name.missed {
+    color: var(--danger);
+  }
+
+  .call-name .badge {
+    font-size: 0.8em;
+  }
+
+  .call-sub {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 18px;
+    color: var(--muted);
+  }
+
+  .hd-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 23px;
+    border: 1px solid #55565a;
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .call-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #64656b;
+    flex-shrink: 0;
+  }
+
+  .call-time {
+    font-size: clamp(18px, 3.8vw, 22px);
+    min-width: 92px;
+    text-align: right;
+  }
+
+  .info-btn {
+    width: 40px;
+    height: 40px;
+    color: #55575d;
+  }
+
+  .dialpad-area {
+    margin-top: auto;
+    background: var(--panel);
+    border-top: 1px solid #202020;
+    padding: 14px 14px 0;
+    min-height: 416px;
+    flex-shrink: 0;
+  }
+
+  .dial-header {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px 4px;
+    color: #8c8d93;
+  }
+
+  .dial-header.hidden {
+    visibility: hidden;
+  }
+
+  .dial-input {
+    flex: 1;
+    text-align: center;
+    font-size: 31px;
+    color: #f4f4f4;
+    letter-spacing: 0.8px;
+    padding: 0 12px;
+  }
+
+  .dial-top-btn {
+    width: 34px;
+    height: 34px;
+    color: #86878d;
+    flex-shrink: 0;
+    background: transparent;
+    border: 0;
+  }
+
+  .dialpad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px 12px;
+    padding: 8px 4px 0;
+  }
+
+  .dial-btn {
+    min-height: 92px;
+    border: 0;
+    background: transparent;
+    color: #c7c8cb;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .digit {
+    font-size: clamp(48px, 8vw, 58px);
+    line-height: 1;
+  }
+
+  .sub {
+    margin-top: 8px;
+    color: #8b8c90;
+    font-size: 18px;
+    line-height: 1;
+    min-height: 18px;
+    text-transform: uppercase;
+  }
+
+  .dial-bottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: center;
+    padding: 8px 4px 0;
+  }
+
+  .call-btn {
+    justify-self: center;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .call-btn img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+  }
+
+  .more-grid {
+    justify-self: end;
+    width: 44px;
+    height: 44px;
+    color: #e3e3e3;
+  }
+
+  .bottom-nav {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 18px 12px 8px;
+    background: var(--panel);
+    flex-shrink: 0;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: #cccccf;
+    min-width: 86px;
+  }
+
+  .nav-item.active {
+    color: #3d79ff;
+  }
+
+  .nav-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .nav-label {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  .home-bar {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 10px 34px 12px;
+    background: #000;
+    flex-shrink: 0;
+  }
+
+  .home-shape {
+    width: 33px;
+    height: 33px;
+    color: #cccccf;
+  }
+
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: flex-end;
+    background: rgba(0, 0, 0, 0.46);
+    z-index: 20;
+  }
+
+  .modal-overlay.show {
+    display: flex;
+  }
+
+  .modal-sheet,
+  .alert-box {
+    width: calc(100% - 32px);
+    margin: 0 auto 108px;
+    border-radius: 22px;
+    background: var(--modal);
+    color: #ececed;
+    overflow: hidden;
+  }
+
+  .modal-copy,
+  .modal-title {
+    padding: 22px 20px 16px;
+    font-size: clamp(27px, 4.8vw, 31px);
+    line-height: 1.16;
+  }
+
+  .modal-input-wrap {
+    padding: 0 20px 0;
+  }
+
+  .modal-input {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 4px solid var(--blue);
+    color: #f7f7f7;
+    font-size: 30px;
+    line-height: 1.1;
+    padding: 8px 6px 10px;
+    outline: none;
+    caret-color: var(--blue);
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: space-between;
+    padding: 26px 30px 22px;
+  }
+
+  .modal-btn,
+  .alert-ok button {
+    border: 0;
+    background: transparent;
+    color: var(--blue);
+    font-size: 30px;
+    cursor: pointer;
+  }
+
+  .alert-title {
+    padding: 24px 22px 10px;
+    font-size: 29px;
+  }
+
+  .alert-body {
+    padding: 0 22px 26px;
+    font-size: 27px;
+    line-height: 1.14;
+  }
+
+  .alert-ok {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: center;
+    padding: 18px 0 16px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+
+  @media (max-width: 430px) {
+    .app {
+      width: 100vw;
+      height: 100dvh;
+    }
+
+    .modal-sheet,
+    .alert-box {
+      width: calc(100% - 30px);
+      margin-bottom: 110px;
+    }
+  }
+</style>
+</head>
+<body>
+<svg class="sr-only" aria-hidden="true" focusable="false">
+  <symbol id="icon-filter" viewBox="0 0 24 24">
+    <path d="M4 5h16l-6 8v5l-4 2v-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="icon-search" viewBox="0 0 24 24">
+    <circle cx="11" cy="11" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path d="m16.2 16.2 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="icon-hex" viewBox="0 0 24 24">
+    <path d="M7 4h10l5 8-5 8H7l-5-8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    <circle cx="12" cy="12" r="2.1" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  </symbol>
+  <symbol id="icon-info" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M12 10.4v5.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    <circle cx="12" cy="7.3" r="1" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-clock" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.8" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M12 7.4v5l3.7 2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="icon-contact" viewBox="0 0 24 24">
+    <circle cx="12" cy="7.5" r="3.7" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M5 20c1.5-3.4 4.1-5.1 7-5.1s5.5 1.7 7 5.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="icon-sim" viewBox="0 0 24 24">
+    <path d="M8 3h8l4 4v14H4V3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M9 15h6M9 18h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="icon-home-square" viewBox="0 0 24 24">
+    <rect x="4.4" y="4.4" width="15.2" height="15.2" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="icon-home-circle" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="icon-home-back" viewBox="0 0 24 24">
+    <path d="M8 7 3.5 12 8 17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M4.4 12H14c3.7 0 6 2 6.5 5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="icon-more-grid" viewBox="0 0 24 24">
+    <circle cx="6" cy="6" r="1.5" fill="currentColor"/><circle cx="12" cy="6" r="1.5" fill="currentColor"/><circle cx="18" cy="6" r="1.5" fill="currentColor"/>
+    <circle cx="6" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="18" cy="12" r="1.5" fill="currentColor"/>
+    <circle cx="6" cy="18" r="1.5" fill="currentColor"/><circle cx="12" cy="18" r="1.5" fill="currentColor"/><circle cx="18" cy="18" r="1.5" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-dots-vertical" viewBox="0 0 24 24">
+    <circle cx="12" cy="5.5" r="1.8" fill="currentColor"/>
+    <circle cx="12" cy="12" r="1.8" fill="currentColor"/>
+    <circle cx="12" cy="18.5" r="1.8" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-close-circle" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10.2" fill="#d8d8d8"/>
+    <path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="#4f4f4f" stroke-width="1.9" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="icon-signal" viewBox="0 0 24 24">
+    <rect x="3" y="13" width="2.4" height="8" rx="0.7" fill="currentColor"/>
+    <rect x="7.3" y="10" width="2.4" height="11" rx="0.7" fill="currentColor"/>
+    <rect x="11.6" y="7" width="2.4" height="14" rx="0.7" fill="currentColor"/>
+    <rect x="15.9" y="4" width="2.4" height="17" rx="0.7" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-wifi" viewBox="0 0 24 24">
+    <path d="M4.5 9.6c4.8-4 10.2-4 15 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M7.4 12.8c3-2.4 6.2-2.4 9.2 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M10.3 16c1.1-.8 2.3-.8 3.4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="12" cy="19" r="1.4" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-bt" viewBox="0 0 24 24">
+    <path d="M10 4v16l7-6-7-6 6-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+<div class="app">
+  <button id="installButton" class="install-btn" hidden>Install</button>
+
+  <div class="screen">
+    <div class="status-bar">
+      <div class="status-left">
+        <span id="clock">10:02 PM</span>
+        <span>P</span>
+        <span>P</span>
+        <svg class="status-icon" viewBox="0 0 24 24"><use href="#icon-wifi"></use></svg>
+        <svg class="status-icon" viewBox="0 0 24 24"><use href="#icon-bt"></use></svg>
+        <span>&bull;</span>
+      </div>
+      <div class="status-right">
+        <svg class="status-icon" viewBox="0 0 24 24"><use href="#icon-clock"></use></svg>
+        <svg class="status-icon" viewBox="0 0 24 24"><use href="#icon-bt"></use></svg>
+        <svg class="status-icon" viewBox="0 0 24 24"><use href="#icon-wifi"></use></svg>
+        <div class="signal-wrap">
+          <div class="network-stack">
+            <span>Vo</span>
+            <span>LTE</span>
+          </div>
+          <svg class="status-icon" viewBox="0 0 24 24"><use href="#icon-signal"></use></svg>
+        </div>
+        <div class="speed">2.26<br>k/s</div>
+        <div class="battery">6</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <svg class="header-icon" viewBox="0 0 24 24"><use href="#icon-filter"></use></svg>
+      <svg class="header-icon" viewBox="0 0 24 24"><use href="#icon-search"></use></svg>
+      <svg class="header-icon" viewBox="0 0 24 24"><use href="#icon-hex"></use></svg>
+    </div>
+
+    <div class="recents-title">Recents</div>
+
+    <div class="recent-calls">
+      <div class="call-item">
+        <div>
+          <div class="call-name missed">Eric&#128562;&#129300; <span class="badge">(3)</span></div>
+          <div class="call-sub">Mobile</div>
+        </div>
+        <div class="call-meta">
+          <span class="call-time">35 min. ago</span>
+          <svg class="info-btn" viewBox="0 0 24 24"><use href="#icon-info"></use></svg>
+        </div>
+      </div>
+
+      <div class="call-item">
+        <div>
+          <div class="call-name">Eric&#128562;&#129300;</div>
+          <div class="call-sub"><span class="hd-badge">HD</span><span>Mobile</span></div>
+        </div>
+        <div class="call-meta">
+          <span class="call-time">38 min. ago</span>
+          <svg class="info-btn" viewBox="0 0 24 24"><use href="#icon-info"></use></svg>
+        </div>
+      </div>
+
+      <div class="call-item">
+        <div>
+          <div class="call-name">Nana Yaw&#128541;&#129321;&#129396;</div>
+          <div class="call-sub"><span class="hd-badge">HD</span><span>Mobile</span></div>
+        </div>
+        <div class="call-meta">
+          <span class="call-time">5 hr. ago</span>
+          <svg class="info-btn" viewBox="0 0 24 24"><use href="#icon-info"></use></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="dialpad-area">
+      <div class="dial-header hidden" id="dialHeader">
+        <svg class="dial-top-btn" viewBox="0 0 24 24"><use href="#icon-dots-vertical"></use></svg>
+        <div class="dial-input" id="dialInput"></div>
+        <button type="button" class="dial-top-btn" id="clearDialBtn" aria-label="Clear dialed number">
+          <svg viewBox="0 0 24 24"><use href="#icon-close-circle"></use></svg>
+        </button>
+      </div>
+
+      <div class="dialpad-grid">
+        <button class="dial-btn" onclick="dialPress('1')"><span class="digit">1</span><span class="sub">&#9675;&#9675;</span></button>
+        <button class="dial-btn" onclick="dialPress('2')"><span class="digit">2</span><span class="sub">ABC</span></button>
+        <button class="dial-btn" onclick="dialPress('3')"><span class="digit">3</span><span class="sub">DEF</span></button>
+        <button class="dial-btn" onclick="dialPress('4')"><span class="digit">4</span><span class="sub">GHI</span></button>
+        <button class="dial-btn" onclick="dialPress('5')"><span class="digit">5</span><span class="sub">JKL</span></button>
+        <button class="dial-btn" onclick="dialPress('6')"><span class="digit">6</span><span class="sub">MNO</span></button>
+        <button class="dial-btn" onclick="dialPress('7')"><span class="digit">7</span><span class="sub">PQRS</span></button>
+        <button class="dial-btn" onclick="dialPress('8')"><span class="digit">8</span><span class="sub">TUV</span></button>
+        <button class="dial-btn" onclick="dialPress('9')"><span class="digit">9</span><span class="sub">WXYZ</span></button>
+        <button class="dial-btn" onclick="dialPress('*')"><span class="digit">*</span><span class="sub"></span></button>
+        <button class="dial-btn" onclick="dialPress('0')"><span class="digit">0</span><span class="sub">+</span></button>
+        <button class="dial-btn" onclick="dialPress('#')"><span class="digit">#</span><span class="sub"></span></button>
+      </div>
+
+      <div class="dial-bottom">
+        <div></div>
+        <button class="call-btn" onclick="handleCall()" aria-label="Call">
+          <img src="icon.svg" alt="">
+        </button>
+        <svg class="more-grid" viewBox="0 0 24 24"><use href="#icon-more-grid"></use></svg>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item active">
+          <svg class="nav-icon" viewBox="0 0 24 24"><use href="#icon-clock"></use></svg>
+          <span class="nav-label">Recents</span>
+        </div>
+        <div class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24"><use href="#icon-contact"></use></svg>
+          <span class="nav-label">Contacts</span>
+        </div>
+        <div class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24"><use href="#icon-sim"></use></svg>
+          <span class="nav-label">SIMBoard</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-bar">
+      <svg class="home-shape" viewBox="0 0 24 24"><use href="#icon-home-square"></use></svg>
+      <svg class="home-shape" viewBox="0 0 24 24"><use href="#icon-home-circle"></use></svg>
+      <svg class="home-shape" viewBox="0 0 24 24"><use href="#icon-home-back"></use></svg>
+    </div>
+
+    <div class="modal-overlay" id="contextMenuOverlay">
+      <div class="modal-sheet">
+        <div class="modal-copy">
+          Unlock more deals, try our new MoMo App<br>
+          1) Transfer Money<br>
+          2) MoMoPay&amp;Pay Bill<br>
+          3) Airtime&amp;Bundles<br>
+          4) Allow Cash Out<br>
+          5) Financial<br>
+          # for next
+        </div>
+        <div class="modal-input-wrap">
+          <input class="modal-input" type="text" id="menuInput1" inputmode="numeric" autocomplete="off">
+        </div>
+        <div class="modal-actions">
+          <button class="modal-btn" onclick="cancelAll()">CANCEL</button>
+          <button class="modal-btn" onclick="handleMenu1()">SEND</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="menu2Overlay">
+      <div class="modal-sheet">
+        <div class="modal-copy">
+          Download your statement on MoMo App now<br>
+          1) Check Balance<br>
+          2) Allow Cash Out<br>
+          3) My Approvals<br>
+          4) Report Fraud<br>
+          5) Statements<br>
+          6) Change&amp;<br>
+          # for next
+        </div>
+        <div class="modal-input-wrap">
+          <input class="modal-input" type="text" id="menuInput2" inputmode="numeric" autocomplete="off">
+        </div>
+        <div class="modal-actions">
+          <button class="modal-btn" onclick="cancelAll()">CANCEL</button>
+          <button class="modal-btn" onclick="handleMenu2()">SEND</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="pinOverlay">
+      <div class="modal-sheet">
+        <div class="modal-title">Fee is GHS 0.00. Enter MM PIN</div>
+        <div class="modal-input-wrap">
+          <input class="modal-input" type="password" id="pinInput" inputmode="numeric" maxlength="6" autocomplete="off">
+        </div>
+        <div class="modal-actions">
+          <button class="modal-btn" onclick="cancelAll()">CANCEL</button>
+          <button class="modal-btn" onclick="handlePin()">SEND</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="balanceOverlay">
+      <div class="alert-box">
+        <div class="alert-title">MTN GH Message</div>
+        <div class="alert-body" id="balanceMsg">Current Balance: GHS 228.47, Available Balance: GHS 228.47</div>
+        <div class="alert-ok"><button onclick="cancelAll()">OK</button></div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="errorOverlay">
+      <div class="alert-box">
+        <div class="alert-title">MTN GH Message</div>
+        <div class="alert-body">Invalid PIN. Please try again.</div>
+        <div class="alert-ok"><button onclick="closeError()">OK</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const installButton = document.getElementById("installButton");
+  const dialInput = document.getElementById("dialInput");
+  const dialHeader = document.getElementById("dialHeader");
+  const clearDialBtn = document.getElementById("clearDialBtn");
+  let deferredInstallPrompt = null;
+  let dialStr = "";
+
+  function updateClock() {
+    const now = new Date();
+    let hours = now.getHours();
+    const minutes = now.getMinutes().toString().padStart(2, "0");
+    const ampm = hours >= 12 ? "PM" : "AM";
+    hours = hours % 12 || 12;
+    document.getElementById("clock").textContent = `${hours}:${minutes} ${ampm}`;
+  }
+
+  function renderDial() {
+    dialInput.textContent = dialStr;
+    dialHeader.classList.toggle("hidden", !dialStr);
+  }
+
+  function dialPress(ch) {
+    dialStr += ch;
+    renderDial();
+  }
+
+  function clearDial() {
+    dialStr = "";
+    renderDial();
+  }
+
+  function showModal(id) {
+    document.getElementById(id).classList.add("show");
+  }
+
+  function hideModal(id) {
+    document.getElementById(id).classList.remove("show");
+  }
+
+  function cancelAll() {
+    ["contextMenuOverlay", "menu2Overlay", "pinOverlay", "balanceOverlay", "errorOverlay"].forEach(hideModal);
+    document.getElementById("menuInput1").value = "";
+    document.getElementById("menuInput2").value = "";
+    document.getElementById("pinInput").value = "";
+  }
+
+  function handleCall() {
+    if (dialStr === "*170#") {
+      clearDial();
+      showModal("contextMenuOverlay");
+      setTimeout(() => document.getElementById("menuInput1").focus(), 120);
+    }
+  }
+
+  function handleMenu1() {
+    hideModal("contextMenuOverlay");
+    document.getElementById("menuInput1").value = "";
+    showModal("menu2Overlay");
+    setTimeout(() => document.getElementById("menuInput2").focus(), 120);
+  }
+
+  function handleMenu2() {
+    hideModal("menu2Overlay");
+    document.getElementById("menuInput2").value = "";
+    showModal("pinOverlay");
+    setTimeout(() => document.getElementById("pinInput").focus(), 120);
+  }
+
+  function handlePin() {
+    const pin = document.getElementById("pinInput").value.trim();
+    hideModal("pinOverlay");
+    document.getElementById("pinInput").value = "";
+
+    if (pin === "1003") {
+      document.getElementById("balanceMsg").textContent =
+        "Current Balance: GHS 228.47, Available Balance: GHS 228.47";
+      showModal("balanceOverlay");
+      return;
+    }
+
+    showModal("errorOverlay");
+  }
+
+  function closeError() {
+    hideModal("errorOverlay");
+    showModal("pinOverlay");
+    setTimeout(() => document.getElementById("pinInput").focus(), 120);
+  }
+
+  clearDialBtn.addEventListener("click", clearDial);
+
+  document.getElementById("menuInput1").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") handleMenu1();
+  });
+
+  document.getElementById("menuInput2").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") handleMenu2();
+  });
+
+  document.getElementById("pinInput").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") handlePin();
+  });
+
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    installButton.hidden = false;
+  });
+
+  installButton.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installButton.hidden = true;
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    installButton.hidden = true;
+  });
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
+  updateClock();
+  renderDial();
+  setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
